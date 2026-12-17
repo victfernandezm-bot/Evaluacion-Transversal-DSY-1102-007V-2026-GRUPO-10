@@ -1,0 +1,10 @@
+target/
+build/
+dist/
+nbproject/private/
+*.class
+*.log
+.DS_Store
+wallet/
+Wallet_*
+*.env
