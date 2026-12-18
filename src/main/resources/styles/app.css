@@ -20,3 +20,45 @@
     -fx-font-weight: bold;
     -fx-text-fill: #64dfdf;
 }
+.table-row-cell.status-pendiente {
+    -fx-background-color: #FEF3C7;
+}
+.table-row-cell.status-pendiente .text {
+    -fx-fill: #92400E;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell.status-en-proceso {
+    -fx-background-color: #DBEAFE;
+}
+.table-row-cell.status-en-proceso .text {
+    -fx-fill: #1E40AF;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell.status-completada {
+    -fx-background-color: #DCFCE7;
+}
+.table-row-cell.status-completada .text {
+    -fx-fill: #166534;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell.status-cancelada {
+    -fx-background-color: #FEE2E2;
+}
+.table-row-cell.status-cancelada .text {
+    -fx-fill: #991B1B;
+    -fx-font-weight: bold;
+}
+
+/* Mantener contraste al seleccionar la fila */
+.table-row-cell:selected.status-pendiente,
+.table-row-cell:selected.status-en-proceso,
+.table-row-cell:selected.status-completada,
+.table-row-cell:selected.status-cancelada {
+    -fx-background-color: #1D4ED8;
+}
+.table-row-cell:selected .text {
+    -fx-fill: #FFFFFF;
+}

@@ -14,7 +14,7 @@ public class ClienteDAOImpl implements ClienteDAO {
     @Override
     public List<Cliente> listarTodos() throws SQLException {
         List<Cliente> clientes = new ArrayList<>();
-        String sql = "SELECT rut, nombre, telefono, direccion FROM clientes ORDER BY nombre";
+        String sql = "SELECT id, rut, nombre, telefono, direccion FROM clientes ORDER BY id";
 
         Connection conn = ConnectionDataBase.getInstance().getConnection();
         try (PreparedStatement ps = conn.prepareStatement(sql);
@@ -28,7 +28,7 @@ public class ClienteDAOImpl implements ClienteDAO {
 
     @Override
     public Optional<Cliente> buscarPorRut(String rut) throws SQLException {
-        String sql = "SELECT rut, nombre, telefono, direccion FROM clientes WHERE rut = ?";
+        String sql = "SELECT id, rut, nombre, telefono, direccion FROM clientes WHERE rut = ?";
 
         Connection conn = ConnectionDataBase.getInstance().getConnection();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -83,6 +83,7 @@ public class ClienteDAOImpl implements ClienteDAO {
 
     private Cliente mapearCliente(ResultSet rs) throws SQLException {
         Cliente cliente = new Cliente();
+        cliente.setId(rs.getInt("id"));
         cliente.setRut(rs.getString("rut"));
         cliente.setNombre(rs.getString("nombre"));
         cliente.setTelefono(rs.getString("telefono"));

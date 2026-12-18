@@ -9,9 +9,9 @@ public class ConnectionDataBase {
 
     private static ConnectionDataBase instance;
 
-    private static final String URL = "jdbc:oracle:thin:@oracledb_high?TNS_ADMIN=/home/ccarreno/Downloads/Wallet_oracledb";
-    private static final String USER = "admin";
-    private static final String PASSWORD = "Oracle.DB.2026";
+    private static final String URL = "jdbc:oracle:thin:@basededatos_high?TNS_ADMIN=/Users/railock/Proyectos/Wallet_basededatos";
+    private static final String USER = "ADMIN";
+    private static final String PASSWORD = "Basededatos2026";
 
     private Connection connection;
 
@@ -27,9 +27,12 @@ public class ConnectionDataBase {
         return instance;
     }
 
-    public Connection getConnection() {
-        return this.connection;
+    public Connection getConnection() throws SQLException {
+    if (connection == null || connection.isClosed()) {
+        connection = DriverManager.getConnection(URL, USER, PASSWORD);
     }
+    return connection;
+}
 
 
 

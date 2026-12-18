@@ -24,6 +24,7 @@
                 <Label text="GestiónISP" styleClass="title-label"/>
                 <TextField fx:id="txtBuscar" promptText="Buscar por código o cliente..." HBox.hgrow="ALWAYS" styleClass="search-input"/>
                 <ComboBox fx:id="cmbTipo" prefWidth="190"/>
+                <Button text="+ Nuevo Cliente" onAction="#onNuevoCliente"/>
                 <Button text="+ Nueva Orden" onAction="#onNuevaOrden" styleClass="btn-primary"/>
                 <Button text="Editar" onAction="#onEditarOrden" styleClass="btn-secondary"/>
                 <Button text="Eliminar" onAction="#onEliminarOrden" styleClass="btn-danger"/>

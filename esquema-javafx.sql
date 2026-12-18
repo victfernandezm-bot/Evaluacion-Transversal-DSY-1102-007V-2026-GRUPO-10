@@ -23,7 +23,7 @@ CREATE TABLE ordenes_servicio (
     equipo_nuevo     VARCHAR2(80),
     motivo           VARCHAR2(200),
     CONSTRAINT fk_orden_cliente FOREIGN KEY (cliente_id) REFERENCES clientes (id),
-    CONSTRAINT chk_orden_tipo CHECK (tipo_orden IN ('INSTALACION_FIBRA', 'SOPORTE_TECNICO', 'CAMBIO_EQUIPO', 'GENERAL')),
+    CONSTRAINT chk_orden_tipo CHECK (tipo_orden IN ('INSTALACION_FIBRA', 'SOPORTE_TECNICO', 'CAMBIO_EQUIPO')),
     CONSTRAINT chk_orden_estado CHECK (estado IN ('PENDIENTE', 'EN_PROCESO', 'COMPLETADA', 'CANCELADA')),
     CONSTRAINT chk_factibilidad CHECK (factibilidad_ok IN (0, 1) OR factibilidad_ok IS NULL),
     CONSTRAINT chk_visita CHECK (visita_domicilio IN (0, 1) OR visita_domicilio IS NULL)

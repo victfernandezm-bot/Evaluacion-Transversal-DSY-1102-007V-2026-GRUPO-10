@@ -24,8 +24,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual, equipo_nuevo, motivo " +
                      "FROM ordenes_servicio ORDER BY id";
 
-        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
+        Connection conn = ConnectionDataBase.getInstance().getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ordenes.add(mapearOrden(rs));
@@ -42,8 +42,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual, equipo_nuevo, motivo " +
                      "FROM ordenes_servicio WHERE codigo = ?";
 
-        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = ConnectionDataBase.getInstance().getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, codigo);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -63,8 +63,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual, equipo_nuevo, motivo) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = ConnectionDataBase.getInstance().getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, orden.getCodigo());
             ps.setInt(2, orden.getClienteId());
             ps.setString(3, resolverTipo(orden));
@@ -83,8 +83,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual = ?, equipo_nuevo = ?, motivo = ? " +
                      "WHERE codigo = ?";
 
-        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = ConnectionDataBase.getInstance().getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, orden.getClienteId());
             ps.setString(2, orden.getEstado());
             ps.setDouble(3, orden.getCostoBase());
@@ -98,8 +98,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
     public boolean eliminar(String codigo) throws SQLException {
         String sql = "DELETE FROM ordenes_servicio WHERE codigo = ?";
 
-        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        Connection conn = ConnectionDataBase.getInstance().getConnection();
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, codigo);
             return ps.executeUpdate() > 0;
         }

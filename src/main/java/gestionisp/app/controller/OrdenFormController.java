@@ -1,10 +1,15 @@
 package gestionisp.app.controller;
 
+import gestionisp.app.dao.ClienteDAOImpl;
 import gestionisp.app.dao.entity.CambioEquipo;
+import gestionisp.app.dao.entity.Cliente;
 import gestionisp.app.dao.entity.InstalacionFibra;
 import gestionisp.app.dao.entity.OrdenServicio;
 import gestionisp.app.dao.entity.SoporteTecnico;
 import gestionisp.app.dao.excepcion.ValidacionException;
+import gestionisp.app.repository.ClienteRepository;
+import java.sql.SQLException;
+import java.util.List;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
@@ -14,12 +19,14 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 public class OrdenFormController {
 
     @FXML private Label lblTituloForm;
     @FXML private ComboBox<String> cmbTipoOrden;
     @FXML private TextField txtCodigo;
+    @FXML private ComboBox<Cliente> cmbCliente;
     @FXML private TextField txtClienteId;
     @FXML private ComboBox<String> cmbEstado;
     @FXML private TextField txtCostoBase;
@@ -39,8 +46,12 @@ public class OrdenFormController {
     @FXML private TextField txtEquipoNuevo;
     @FXML private TextField txtMotivo;
 
+    private final ClienteRepository clienteRepository =
+            new ClienteRepository(new ClienteDAOImpl());
+
     private OrdenServicio ordenResultado;
     private boolean editando = false;
+    private Integer clienteIdPendiente;
 
     @FXML
     public void initialize() {
@@ -58,6 +69,66 @@ public class OrdenFormController {
         cmbEstado.setValue("PENDIENTE");
         cmbPrioridad.setValue("MEDIA");
         cmbEstado.setDisable(true);
+
+        configurarComboClientes();
+        cargarClientesDisponibles();
+    }
+
+    private void configurarComboClientes() {
+        if (cmbCliente == null) {
+            return;
+        }
+        cmbCliente.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Cliente cliente) {
+                if (cliente == null) {
+                    return "";
+                }
+                return "ID " + cliente.getId() + " - " + cliente.getNombre() + " (" + cliente.getRut() + ")";
+            }
+
+            @Override
+            public Cliente fromString(String string) {
+                return null;
+            }
+        });
+
+        cmbCliente.valueProperty().addListener((obs, oldV, seleccionado) -> {
+            if (seleccionado != null && txtClienteId != null) {
+                txtClienteId.setText(String.valueOf(seleccionado.getId()));
+            }
+        });
+    }
+
+    public void cargarClientesDisponibles() {
+        if (cmbCliente == null) {
+            return;
+        }
+        try {
+            List<Cliente> clientes = clienteRepository.listarTodos();
+            cmbCliente.setItems(FXCollections.observableArrayList(clientes));
+
+            if (clienteIdPendiente != null) {
+                seleccionarClientePorId(clienteIdPendiente);
+            } else if (!clientes.isEmpty() && cmbCliente.getValue() == null) {
+                cmbCliente.getSelectionModel().selectFirst();
+            }
+        } catch (SQLException e) {
+            Alert alert = new Alert(Alert.AlertType.ERROR,
+                    "No se pudieron cargar los clientes desde Oracle: " + e.getMessage());
+            alert.setHeaderText("Error al cargar clientes");
+            alert.showAndWait();
+        }
+    }
+
+    private void seleccionarClientePorId(int clienteId) {
+        if (cmbCliente == null) {
+            return;
+        }
+        cmbCliente.getItems().stream()
+                .filter(c -> c.getId() == clienteId)
+                .findFirst()
+                .ifPresent(cmbCliente::setValue);
     }
 
     public void setOrdenParaEditar(OrdenServicio orden) {
@@ -65,11 +136,17 @@ public class OrdenFormController {
             return;
         }
         editando = true;
+        clienteIdPendiente = orden.getClienteId();
         lblTituloForm.setText("Editar Orden de Servicio");
         txtCodigo.setText(orden.getCodigo());
         txtCodigo.setDisable(true);
         cmbEstado.setDisable(false);
-        txtClienteId.setText(String.valueOf(orden.getClienteId()));
+
+        if (txtClienteId != null) {
+            txtClienteId.setText(String.valueOf(orden.getClienteId()));
+        }
+        seleccionarClientePorId(orden.getClienteId());
+
         cmbEstado.setValue(orden.getEstado());
         txtCostoBase.setText(String.valueOf(orden.getCostoBase()));
 
@@ -115,7 +192,8 @@ public class OrdenFormController {
             if (!codigo.matches("ORD-[0-9]{4,}")) {
                 throw new ValidacionException("El código debe tener formato ORD-1001.");
             }
-            int clienteId = parseEntero(txtClienteId.getText(), "Cliente ID inválido.");
+
+            int clienteId = resolverClienteId();
             double costoBase = parseDouble(txtCostoBase.getText(), "Costo base inválido.");
             if (costoBase < 0) {
                 throw new ValidacionException("El costo base no puede ser negativo.");
@@ -158,6 +236,17 @@ public class OrdenFormController {
         }
     }
 
+    private int resolverClienteId() throws ValidacionException {
+        if (cmbCliente != null) {
+            Cliente seleccionado = cmbCliente.getValue();
+            if (seleccionado == null) {
+                throw new ValidacionException("Selecciona un cliente de la lista antes de guardar.");
+            }
+            return seleccionado.getId();
+        }
+        return parseEntero(txtClienteId != null ? txtClienteId.getText() : null, "Cliente ID inválido.");
+    }
+
     @FXML
     private void onCancelar() {
         ordenResultado = null;
@@ -165,6 +254,9 @@ public class OrdenFormController {
     }
 
     private int parseEntero(String valor, String mensajeError) throws ValidacionException {
+        if (valor == null || valor.isBlank()) {
+            throw new ValidacionException(mensajeError);
+        }
         try {
             return Integer.parseInt(valor.trim());
         } catch (Exception e) {
@@ -173,6 +265,9 @@ public class OrdenFormController {
     }
 
     private double parseDouble(String valor, String mensajeError) throws ValidacionException {
+        if (valor == null || valor.isBlank()) {
+            throw new ValidacionException(mensajeError);
+        }
         try {
             return Double.parseDouble(valor.trim());
         } catch (Exception e) {

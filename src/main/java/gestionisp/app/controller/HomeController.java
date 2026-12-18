@@ -1,8 +1,11 @@
 package gestionisp.app.controller;
 
+import gestionisp.app.dao.ClienteDAOImpl;
 import gestionisp.app.dao.OrdenServicioDAOImpl;
+import gestionisp.app.dao.entity.Cliente;
 import gestionisp.app.dao.entity.OrdenServicio;
 import gestionisp.app.dao.excepcion.ValidacionException;
+import gestionisp.app.repository.ClienteRepository;
 import gestionisp.app.repository.OrdenServicioRepository;
 import gestionisp.app.service.OrdenServicioService;
 import java.io.IOException;
@@ -27,6 +30,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import gestionisp.app.dao.ClienteDAOImpl;
+import gestionisp.app.dao.entity.Cliente;
+import gestionisp.app.repository.ClienteRepository;
 
 public class HomeController {
 
@@ -47,6 +53,8 @@ public class HomeController {
     private final OrdenServicioService service =
             new OrdenServicioService(repository);
     private final ObservableList<OrdenServicio> masterData = FXCollections.observableArrayList();
+    private final ClienteRepository clienteRepository =
+        new ClienteRepository(new ClienteDAOImpl());
     private FilteredList<OrdenServicio> filteredData;
 
     @FXML
@@ -95,7 +103,35 @@ public class HomeController {
             }
         });
     }
+    @FXML
+private void onNuevoCliente() {
+    try {
+        var url = getClass().getResource("/views/cliente_form.fxml");
+        if (url == null) {
+            mostrarError("No se encontró /views/cliente_form.fxml");
+            return;
+        }
+        var loader = new javafx.fxml.FXMLLoader(url);
+        var dialog = new javafx.stage.Stage();
+        dialog.initModality(javafx.stage.Modality.APPLICATION_MODAL);
+        dialog.setTitle("Nuevo Cliente");
+        dialog.setScene(new javafx.scene.Scene(loader.load()));
+        dialog.showAndWait();
 
+        ClienteFormController ctrl = loader.getController();
+        Cliente nuevo = ctrl.getClienteResultado();
+        if (nuevo != null) {
+            clienteRepository.guardar(nuevo);
+            lblEstadoBar.setText("Cliente guardado: " + nuevo.getRut());
+            Alert ok = new Alert(Alert.AlertType.INFORMATION,
+                    "Cliente registrado con RUT " + nuevo.getRut() + ".");
+            ok.setHeaderText("Cliente guardado");
+            ok.showAndWait();
+}
+    } catch (Exception e) {
+        mostrarError("No se pudo guardar el cliente: " + e.getMessage());
+    }
+    }
     @FXML
     private void onNuevaOrden() {
         abrirFormulario(null).ifPresent(nueva -> {
