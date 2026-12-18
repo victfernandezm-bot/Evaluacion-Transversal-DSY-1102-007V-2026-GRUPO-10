@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="gestionisp.app.controller.HomeController"
+            styleClass="root-pane">
+    <top>
+        <VBox spacing="10" styleClass="header-box">
+            <padding>
+                <Insets top="14" right="18" bottom="14" left="18"/>
+            </padding>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Label text="GestiónISP" styleClass="title-label"/>
+                <TextField fx:id="txtBuscar" promptText="Buscar por código o cliente..." HBox.hgrow="ALWAYS" styleClass="search-input"/>
+                <ComboBox fx:id="cmbTipo" prefWidth="190"/>
+                <Button text="+ Nueva Orden" onAction="#onNuevaOrden" styleClass="btn-primary"/>
+                <Button text="Editar" onAction="#onEditarOrden" styleClass="btn-secondary"/>
+                <Button text="Eliminar" onAction="#onEliminarOrden" styleClass="btn-danger"/>
+                <Button text="Actualizar" onAction="#onRefrescar" styleClass="btn-ghost"/>
+            </HBox>
+            <HBox spacing="24" alignment="CENTER_LEFT">
+                <HBox spacing="6">
+                    <Label text="Órdenes:"/>
+                    <Label fx:id="lblTotalOrdenes" text="0" styleClass="kpi-value"/>
+                </HBox>
+                <HBox spacing="6">
+                    <Label text="Total estimado:"/>
+                    <Label fx:id="lblSumaCostos" text="0" styleClass="kpi-value"/>
+                </HBox>
+            </HBox>
+        </VBox>
+    </top>
+    <center>
+        <VBox spacing="8" styleClass="content-box">
+            <padding>
+                <Insets top="14" right="18" bottom="14" left="18"/>
+            </padding>
+            <TableView fx:id="tablaOrdenes" VBox.vgrow="ALWAYS" styleClass="orders-table">
+                <columns>
+                    <TableColumn fx:id="colCodigo" text="Código" prefWidth="140"/>
+                    <TableColumn fx:id="colTipo" text="Tipo" prefWidth="170"/>
+                    <TableColumn fx:id="colCliente" text="Cliente ID" prefWidth="100"/>
+                    <TableColumn fx:id="colEstado" text="Estado" prefWidth="140"/>
+                    <TableColumn fx:id="colCosto" text="Costo Total" prefWidth="150"/>
+                </columns>
+            </TableView>
+            <Label fx:id="lblEstadoBar" text="Listo" styleClass="status-bar"/>
+        </VBox>
+    </center>
+</BorderPane>

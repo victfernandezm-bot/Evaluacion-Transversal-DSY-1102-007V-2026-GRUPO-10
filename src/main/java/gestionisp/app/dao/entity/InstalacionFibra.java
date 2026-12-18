@@ -1,24 +1,23 @@
 package gestionisp.app.dao.entity;
 
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-@Getter 
-@Setter
-@AllArgsConstructor 
-@NoArgsConstructor 
+@Data
+@EqualsAndHashCode(callSuper = true)
 public class InstalacionFibra extends OrdenServicio {
     private int metrosCable;
     private String equipoOnt;
     private boolean factibilidadOk;
 
-    public InstalacionFibra(int id, String codigo, int clienteId, String estado, double costoBase, int metrosCable, String equipoOnt, boolean factibilidadOk) {
-        super(id,codigo,clienteId,estado,costoBase);
-        this.metrosCable = metrosCable;
-        this.equipoOnt = equipoOnt;
-        this.factibilidadOk = factibilidadOk;
+    @Override
+    public String getTipoNombre() {
+        return "INSTALACION_FIBRA";
+    }
+
+    @Override
+    public double calcularCostoTotal() {
+        double extraMetros = Math.max(0, metrosCable - 50) * 500;
+        return getCostoBase() + extraMetros;
     }
 }

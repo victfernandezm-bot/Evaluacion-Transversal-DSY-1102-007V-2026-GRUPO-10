@@ -12,105 +12,66 @@ import java.util.Optional;
 
 public class OrdenServicioService {
 
-    private final OrdenServicioRepository ordenRepository;
+    private final OrdenServicioRepository repository;
 
-    public OrdenServicioService(OrdenServicioRepository ordenRepository) {
-        this.ordenRepository = ordenRepository;
+    public OrdenServicioService(OrdenServicioRepository repository) {
+        this.repository = repository;
     }
 
-    public List<OrdenServicio> listarOrdenes() throws SQLException {
-        return ordenRepository.listarTodas();
+    public List<OrdenServicio> listarTodas() throws SQLException {
+        return repository.listarTodas();
     }
 
-    public Optional<OrdenServicio> buscarPorCodigo(String codigo) throws SQLException {
-        if (codigo == null || codigo.isBlank()) {
-            throw new ValidacionException("El código de la orden no puede estar vacío.");
-        }
-        return ordenRepository.buscarPorCodigo(codigo.trim().toUpperCase());
-    }
-
-    public boolean registrarOrden(OrdenServicio orden) throws SQLException {
+    public void registrarOrden(OrdenServicio orden) throws SQLException, ValidacionException {
         validarOrden(orden);
-        if (orden.getEstado() == null || orden.getEstado().isBlank()) {
-            orden.setEstado("PENDIENTE");
+        Optional<OrdenServicio> existente = repository.buscarPorCodigo(orden.getCodigo());
+        if (existente.isPresent()) {
+            throw new ValidacionException("Ya existe una orden con el código " + orden.getCodigo());
         }
-        return ordenRepository.guardar(orden);
+        orden.setEstado("PENDIENTE");
+        repository.insertar(orden);
     }
 
-    public boolean actualizarOrden(OrdenServicio orden) throws SQLException {
+    public void actualizarOrden(OrdenServicio orden) throws SQLException, ValidacionException {
         validarOrden(orden);
-        Optional<OrdenServicio> actual = ordenRepository.buscarPorCodigo(orden.getCodigo().trim().toUpperCase());
-        if (actual.isPresent() && "COMPLETADA".equalsIgnoreCase(actual.get().getEstado())) {
-            throw new ValidacionException("No se puede modificar una orden que ya está COMPLETADA.");
-        }
-        return ordenRepository.actualizar(orden);
+        repository.actualizar(orden);
     }
 
-    public boolean eliminarOrden(String codigo) throws SQLException {
+    public void eliminarOrden(String codigo) throws SQLException, ValidacionException {
         if (codigo == null || codigo.isBlank()) {
             throw new ValidacionException("Debe indicar el código de la orden a eliminar.");
         }
-        String codigoNormalizado = codigo.trim().toUpperCase();
-        Optional<OrdenServicio> actual = ordenRepository.buscarPorCodigo(codigoNormalizado);
-        if (actual.isPresent() && "COMPLETADA".equalsIgnoreCase(actual.get().getEstado())) {
-            throw new ValidacionException("No se puede eliminar una orden que ya está COMPLETADA.");
-        }
-        return ordenRepository.eliminar(codigoNormalizado);
+        repository.eliminar(codigo);
     }
 
-    public double calcularCostoTotal(OrdenServicio orden) {
-        validarOrden(orden);
-        double base = orden.getCostoBase();
-
-        if (orden instanceof InstalacionFibra) {
-            InstalacionFibra f = (InstalacionFibra) orden;
-            double extraMetros = f.getMetrosCable() > 100 ? (f.getMetrosCable() - 100) * 150.0 : 0.0;
-            double recargoFactibilidad = f.isFactibilidadOk() ? 0.0 : 5000.0;
-            return base + extraMetros + recargoFactibilidad;
-        }
-        if (orden instanceof SoporteTecnico) {
-            SoporteTecnico s = (SoporteTecnico) orden;
-            double recargoVisita = s.isVisitaDomicilio() ? 6000.0 : 0.0;
-            return base + recargoVisita;
-        }
-        if (orden instanceof CambioEquipo) {
-            return base + 3500.0;
-        }
-        return base;
-    }
-
-    private void validarOrden(OrdenServicio orden) {
+    private void validarOrden(OrdenServicio orden) throws ValidacionException {
         if (orden == null) {
-            throw new ValidacionException("La orden de servicio no puede ser nula.");
+            throw new ValidacionException("La orden no puede ser nula.");
         }
-        if (orden.getCodigo() == null || !orden.getCodigo().trim().matches("ORD-\\d{3,6}")) {
-            throw new ValidacionException("El código debe tener el formato ORD-001.");
+        if (orden.getCodigo() == null || !orden.getCodigo().matches("ORD-[0-9]{4,}")) {
+            throw new ValidacionException("El código debe tener formato ORD-1001.");
         }
         if (orden.getClienteId() <= 0) {
-            throw new ValidacionException("Debe seleccionar un cliente válido.");
+            throw new ValidacionException("El ID de cliente debe ser mayor que 0.");
         }
         if (orden.getCostoBase() < 0) {
             throw new ValidacionException("El costo base no puede ser negativo.");
         }
-
-        if (orden instanceof InstalacionFibra) {
-            InstalacionFibra f = (InstalacionFibra) orden;
-            if (f.getMetrosCable() < 0 || f.getMetrosCable() > 2000) {
-                throw new ValidacionException("Los metros de cable deben estar entre 0 y 2000.");
+        if (orden instanceof InstalacionFibra f) {
+            if (f.getMetrosCable() < 0) {
+                throw new ValidacionException("Los metros de cable no pueden ser negativos.");
             }
             if (f.getEquipoOnt() == null || f.getEquipoOnt().isBlank()) {
-                throw new ValidacionException("Debe indicar el equipo ONT.");
+                throw new ValidacionException("Debe ingresar el modelo de ONT.");
             }
-        } else if (orden instanceof SoporteTecnico) {
-            SoporteTecnico s = (SoporteTecnico) orden;
+        } else if (orden instanceof SoporteTecnico s) {
             if (s.getDiagnostico() == null || s.getDiagnostico().isBlank()) {
-                throw new ValidacionException("Debe indicar el diagnóstico del soporte técnico.");
+                throw new ValidacionException("Debe ingresar el diagnóstico.");
             }
-        } else if (orden instanceof CambioEquipo) {
-            CambioEquipo c = (CambioEquipo) orden;
+        } else if (orden instanceof CambioEquipo c) {
             if (c.getEquipoActual() == null || c.getEquipoActual().isBlank()
                     || c.getEquipoNuevo() == null || c.getEquipoNuevo().isBlank()) {
-                throw new ValidacionException("Debe indicar el equipo actual y el equipo nuevo.");
+                throw new ValidacionException("Debe indicar equipo actual y equipo nuevo.");
             }
         }
     }

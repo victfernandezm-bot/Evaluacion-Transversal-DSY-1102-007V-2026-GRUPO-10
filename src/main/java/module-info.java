@@ -7,6 +7,8 @@ module gestionisp {
 
     opens gestionisp to javafx.fxml;
     opens gestionisp.app.controller to javafx.fxml;
-    opens gestionisp.app.dao.entity to com.google.gson;
+    opens gestionisp.app.dao.entity to javafx.base;
+
     exports gestionisp;
+    exports gestionisp.app.controller;
 }

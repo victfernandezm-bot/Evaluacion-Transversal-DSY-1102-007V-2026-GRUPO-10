@@ -24,8 +24,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual, equipo_nuevo, motivo " +
                      "FROM ordenes_servicio ORDER BY id";
 
-        Connection conn = ConnectionDataBase.getInstance().getConnection();
-        try (PreparedStatement ps = conn.prepareStatement(sql);
+        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ordenes.add(mapearOrden(rs));
@@ -42,8 +42,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual, equipo_nuevo, motivo " +
                      "FROM ordenes_servicio WHERE codigo = ?";
 
-        Connection conn = ConnectionDataBase.getInstance().getConnection();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, codigo);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
@@ -63,8 +63,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual, equipo_nuevo, motivo) " +
                      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        Connection conn = ConnectionDataBase.getInstance().getConnection();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, orden.getCodigo());
             ps.setInt(2, orden.getClienteId());
             ps.setString(3, resolverTipo(orden));
@@ -83,8 +83,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
                      "equipo_actual = ?, equipo_nuevo = ?, motivo = ? " +
                      "WHERE codigo = ?";
 
-        Connection conn = ConnectionDataBase.getInstance().getConnection();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, orden.getClienteId());
             ps.setString(2, orden.getEstado());
             ps.setDouble(3, orden.getCostoBase());
@@ -98,8 +98,8 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
     public boolean eliminar(String codigo) throws SQLException {
         String sql = "DELETE FROM ordenes_servicio WHERE codigo = ?";
 
-        Connection conn = ConnectionDataBase.getInstance().getConnection();
-        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = ConnectionDataBase.getInstance().getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, codigo);
             return ps.executeUpdate() > 0;
         }
@@ -115,7 +115,7 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
         if (orden instanceof CambioEquipo) {
             return "CAMBIO_EQUIPO";
         }
-        return "GENERAL";
+        throw new IllegalArgumentException("Tipo de orden no soportado: " + orden.getClass().getName());
     }
 
     private void rellenarCamposSubtipoInsert(PreparedStatement ps, OrdenServicio orden) throws SQLException {
@@ -129,18 +129,15 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
         ps.setNull(13, Types.VARCHAR);
         ps.setNull(14, Types.VARCHAR);
 
-        if (orden instanceof InstalacionFibra) {
-            InstalacionFibra f = (InstalacionFibra) orden;
+        if (orden instanceof InstalacionFibra f) {
             ps.setInt(6, f.getMetrosCable());
             ps.setString(7, f.getEquipoOnt());
             ps.setInt(8, f.isFactibilidadOk() ? 1 : 0);
-        } else if (orden instanceof SoporteTecnico) {
-            SoporteTecnico s = (SoporteTecnico) orden;
+        } else if (orden instanceof SoporteTecnico s) {
             ps.setString(9, s.getDiagnostico());
             ps.setString(10, s.getPrioridad());
             ps.setInt(11, s.isVisitaDomicilio() ? 1 : 0);
-        } else if (orden instanceof CambioEquipo) {
-            CambioEquipo c = (CambioEquipo) orden;
+        } else if (orden instanceof CambioEquipo c) {
             ps.setString(12, c.getEquipoActual());
             ps.setString(13, c.getEquipoNuevo());
             ps.setString(14, c.getMotivo());
@@ -158,18 +155,15 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
         ps.setNull(11, Types.VARCHAR);
         ps.setNull(12, Types.VARCHAR);
 
-        if (orden instanceof InstalacionFibra) {
-            InstalacionFibra f = (InstalacionFibra) orden;
+        if (orden instanceof InstalacionFibra f) {
             ps.setInt(4, f.getMetrosCable());
             ps.setString(5, f.getEquipoOnt());
             ps.setInt(6, f.isFactibilidadOk() ? 1 : 0);
-        } else if (orden instanceof SoporteTecnico) {
-            SoporteTecnico s = (SoporteTecnico) orden;
+        } else if (orden instanceof SoporteTecnico s) {
             ps.setString(7, s.getDiagnostico());
             ps.setString(8, s.getPrioridad());
             ps.setInt(9, s.isVisitaDomicilio() ? 1 : 0);
-        } else if (orden instanceof CambioEquipo) {
-            CambioEquipo c = (CambioEquipo) orden;
+        } else if (orden instanceof CambioEquipo c) {
             ps.setString(10, c.getEquipoActual());
             ps.setString(11, c.getEquipoNuevo());
             ps.setString(12, c.getMotivo());
@@ -199,7 +193,7 @@ public class OrdenServicioDAOImpl implements OrdenServicioDAO {
             c.setMotivo(rs.getString("motivo"));
             orden = c;
         } else {
-            orden = new InstalacionFibra();
+            throw new SQLException("Tipo de orden desconocido en BD: " + tipo);
         }
 
         orden.setId(rs.getInt("id"));
