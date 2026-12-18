@@ -2,11 +2,13 @@ package gestionisp.app.dao.entity;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter 
 @Setter
-@AllArgsConstructor 
+@AllArgsConstructor
+@NoArgsConstructor 
 public class CambioEquipo extends OrdenServicio {
 
     private String equipoActual;

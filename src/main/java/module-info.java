@@ -3,7 +3,6 @@ module gestionisp {
     requires javafx.fxml;
     requires java.sql;
 
-    requires com.google.gson;
     requires static lombok;
 
     opens gestionisp to javafx.fxml;
